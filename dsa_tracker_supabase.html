@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Practice Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+<script>
+
+  const SUPABASE_URL  = 'https://nreicwhncfjznsscomya.supabase.co';    
+  const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5yZWljd2huY2Zqem5zc2NvbXlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczNjQwNzgsImV4cCI6MjA5Mjk0MDA3OH0.u5ezv1b7tX9EgLBIXVYwKFFTpFDFZyx9kF3c1_4NxwE'; 
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">◆ DSA TRACKER</div>
+    <div class="auth-title">Welcome back</div>
+    
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')">Login</button>
+      <button class="tab" onclick="switchTab('signup')">Sign up</button>
+    </div>
+    <div id="auth-err" class="err-box"></div>
+    <div id="auth-ok"  class="ok-box"></div>
+    <div class="field"><label>Email</label><input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email"></div>
+    <div class="field"><label>Password</label><input type="password" id="auth-pass" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="auth-btn" id="auth-btn" onclick="handleAuth()">Login</button>
+    <div class="auth-note" id="auth-note">Check your Dsa Prepration at one place</div>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="app-screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="logo-badge">DSA TRACKER</span>
+      <span class="user-chip" id="user-chip">user</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn green sm" onclick="toggleAddForm()">+ Add problem</button>
+      <button class="btn sm" onclick="exportCSV()">Export CSV</button>
+      <button class="btn sm" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div id="add-toggle">
+    <div class="card">
+      <div class="card-hd">Log a problem</div>
+      <div class="form-grid">
+        <div class="fg"><label>Problem name</label><input type="text" id="inp-name" placeholder="e.g. Two Sum"></div>
+        <div class="fg"><label>Topic</label>
+          <select id="inp-topic">
+            <option>Array</option><option>String</option><option>Linked List</option>
+            <option>Tree</option><option>Graph</option><option>DP</option>
+            <option>Sorting</option><option>Binary Search</option><option>Stack/Queue</option>
+            <option>Recursion</option><option>Hashing</option><option>Greedy</option>
+          </select>
+        </div>
+        <div class="fg"><label>Difficulty</label>
+          <select id="inp-diff"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select>
+        </div>
+        <div class="fg"><label>Status</label>
+          <select id="inp-status"><option value="solved">Solved</option><option value="unsolved">Unsolved</option><option value="revision">Needs revision</option></select>
+        </div>
+        <div class="fg"><label>Platform</label>
+          <select id="inp-platform"><option>LeetCode</option><option>GeeksForGeeks</option><option>Codeforces</option><option>HackerRank</option><option>CodeChef</option><option>Other</option></select>
+        </div>
+        <div class="fg"><label>Time (min)</label><input type="text" id="inp-time" placeholder="e.g. 25"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn green" id="save-btn" onclick="addProblem()">Save</button>
+        <button class="btn" onclick="toggleAddForm()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row" id="stats-row"></div>
+
+  <div class="card">
+    <div class="card-hd">Topic coverage</div>
+    <div id="topic-bars"><div class="loading-state"><span class="spinner"></span>Loading…</div></div>
+  </div>
+
+  <div class="card">
+    <div class="filter-row">
+      <input type="text" id="search" placeholder="Search…" oninput="renderTable()">
+      <select id="fd" onchange="renderTable()"><option value="">All difficulties</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
+      <select id="fs" onchange="renderTable()"><option value="">All statuses</option><option value="solved">Solved</option><option value="unsolved">Unsolved</option><option value="revision">Needs revision</option></select>
+      <select id="ft" onchange="renderTable()"><option value="">All topics</option></select>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Problem</th><th>Topic</th><th>Difficulty</th><th>Status</th><th>Platform</th><th>Time</th><th>Date</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="empty-msg" style="display:none;text-align:center;padding:2rem;font-size:13px;color:var(--text3)">No problems yet. Click "+ Add problem" to start!</div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
